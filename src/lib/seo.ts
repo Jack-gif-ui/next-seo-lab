@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "./site";
 
 /**
- * 【SEO owner ★★★】全站 Meta 与 JSON-LD 工厂
+ * 【SEO owner ★★★】全站 Meta 与 JSON-LD 工厂。Meta 和结构化数据生成工具
  * 新增 `experiments` / `pageType` 自定义 Meta 标记：
  *  - <meta name="seo-page-type" content="keyword" />
  *  - <meta name="seo-exp" content="exp_kw_title_2026:treatment,..." />

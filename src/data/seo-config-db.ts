@@ -1,3 +1,4 @@
+import saved from "./seo-settings.json";
 import { keywordPath } from "../lib/keyword-url";
 
 /**
@@ -51,6 +52,7 @@ export type SeoExperimentVariant = {
   descriptionTemplate?: string;
   h1Template?: string;
   leadIntroTemplate?: string;
+  bottomDescTemplate?: string;
   maxRelatedKeywords?: number;
   anchorStyle?: "exact" | "with_count" | "with_price";
   injectKeywordFaq?: boolean;
@@ -80,7 +82,7 @@ export type SeoExperiment = {
  * 注意 Next.js 编译约束：page.tsx 顶部的 `export const revalidate = 3600` 与 `dynamicParams`
  * 必须是静态字面量，而 `generateStaticParams` 预生成数量/门槛以及 CDN Cache-Control 头完全可由本配置驱动。
  * --------------------------------------------------------------------------- */
-export const seoRenderConfig: Record<
+const initialSeoRenderConfig: Record<
   "home" | "category" | "keyword" | "product" | "store" | "blog" | "wiki" | "directory",
   RouteRenderConfig
 > = {
@@ -147,7 +149,7 @@ export const seoRenderConfig: Record<
 
 // SSG 在构建生成，ISR 在首次访问生成，SSR 每次请求重新渲染。
 // 其余词使用上面的关键词搜索量门槛和 Top N 规则。
-export const keywordRenderOverrides: Readonly<Record<string, KeywordRenderMode>> = {
+const initialKeywordRenderOverrides: Readonly<Record<string, KeywordRenderMode>> = {
   "gan-charger": "ISR",
   "desk-lamp": "SSR",
   "laptop-stand": "SSR",
@@ -158,7 +160,7 @@ export const keywordRenderOverrides: Readonly<Record<string, KeywordRenderMode>>
  * 任何 URL 只要在此表变更状态，会同步联动：
  *   Proxy HTTP 状态码 (308/410) + 页面 Meta (noindex/404) + XML Sitemap 剔除 + 内链图谱摘除
  * --------------------------------------------------------------------------- */
-export const seoLifecycleRules: LifecycleRule[] = [
+const initialSeoLifecycleRules: LifecycleRule[] = [
   {
     path: keywordPath("travel-adapter"),
     status: "noindex",
@@ -201,7 +203,7 @@ export const seoLifecycleRules: LifecycleRule[] = [
  * 3. 组页文案配置表（Copy Templates & Page Overrides DB）
  * 优先级：单页人工覆写 (pageOverrides) > 命中实验变体 (seoExperiments) > 默认模板 (templates)
  * --------------------------------------------------------------------------- */
-export const seoCopyConfig = {
+const initialSeoCopyConfig = {
   templates: {
     home: {
       title: "{siteName} – Programmatic Category, Wholesale & Product SEO Hub",
@@ -222,8 +224,9 @@ export const seoCopyConfig = {
       descriptionTemplate:
         "Compare {count} {labelLower} products ({inStockCount} in stock) starting at ${minPrice}. {intro}",
       h1Template: "{label}",
-      leadIntroTemplate:
-        "{intro} Updated catalog features {count} products ({inStockCount} in stock) starting at ${minPrice}.",
+      // 继续使用已有顶部字段，兼容已保存的模板和实验。
+      leadIntroTemplate: "{topDesc}",
+      bottomDescTemplate: "{bottomDesc}",
       faqTemplates: [
         {
           questionTemplate: "What is the lowest price for {labelLower} right now?",
@@ -270,6 +273,8 @@ export const seoCopyConfig = {
       customTitle?: string;
       customDescription?: string;
       customH1?: string;
+      customTopDesc?: string;
+      customBottomDesc?: string;
       editorialNote?: string;
       lockFromExperiments?: boolean;
     }
@@ -279,7 +284,7 @@ export const seoCopyConfig = {
 /** ---------------------------------------------------------------------------
  * 4. 全站内链配置表（Internal Linking Config DB）
  * --------------------------------------------------------------------------- */
-export const seoLinkingConfig = {
+const initialSeoLinkingConfig = {
   quotas: {
     homeMaxKeywords: 12,
     homeMaxProducts: 8,
@@ -323,7 +328,7 @@ export const seoLinkingConfig = {
  * 5. SEO 页面实验配置表（Split-Testing Registry）
  * 每个词根据 slug 确定性哈希分到 control / treatment，并在 HTML Meta + 响应头打标，方便 GSC/日志对账。
  * --------------------------------------------------------------------------- */
-export const seoExperiments: SeoExperiment[] = [
+const initialSeoExperiments: SeoExperiment[] = [
   {
     id: "exp_kw_title_2026",
     version: 1,
@@ -373,3 +378,45 @@ export const seoExperiments: SeoExperiment[] = [
     },
   },
 ];
+
+// 后台只把有变更的配置分区写入 JSON。移除某个分区后恢复上面的示例配置。
+const { ssgLimit = 50, minMonthlySearchesForSsg = 0 } = initialSeoRenderConfig.keyword;
+const { faqTemplates, ...templates } = initialSeoCopyConfig.templates.keyword;
+export const defaults = {
+  render: { ssgLimit, minMonthlySearchesForSsg, minProducts: 3 },
+  modes: initialKeywordRenderOverrides,
+  rules: initialSeoLifecycleRules.filter(rule => rule.path.startsWith("/w/")),
+  templates,
+  pages: initialSeoCopyConfig.pageOverrides,
+  links: initialSeoLinkingConfig,
+  experiments: initialSeoExperiments,
+};
+export type Settings = typeof defaults;
+// 旧版本的 templates 只有四个字段，逐字段合并才能保留新加的底部模板。
+const overrides = saved as Partial<Settings>;
+export const settings: Settings = {
+  ...defaults,
+  ...overrides,
+  templates: { ...templates, ...overrides.templates },
+};
+
+export const keywordRenderOverrides = settings.modes;
+export const seoLifecycleRules = [
+  ...initialSeoLifecycleRules.filter(rule => !rule.path.startsWith("/w/")),
+  ...settings.rules,
+];
+export const seoCopyConfig = {
+  templates: { ...initialSeoCopyConfig.templates, keyword: { ...settings.templates, faqTemplates } },
+  pageOverrides: settings.pages,
+};
+export const seoLinkingConfig = settings.links;
+export const seoExperiments = settings.experiments;
+export const seoRenderConfig = {
+  ...initialSeoRenderConfig,
+  keyword: {
+    ...initialSeoRenderConfig.keyword,
+    ssgLimit: settings.render.ssgLimit,
+    minMonthlySearchesForSsg: settings.render.minMonthlySearchesForSsg,
+    note: `月搜索量 ≥ ${settings.render.minMonthlySearchesForSsg}，按搜索量选前 ${settings.render.ssgLimit} 个词预生成，单词指定策略优先`,
+  },
+};

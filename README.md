@@ -10,6 +10,33 @@ npm install
 npm run dev
 ```
 
+一条命令会同时启动 [SEO 网站](http://localhost:3000) 和 [本机配置后台](http://localhost:3001)。按 Ctrl+C 同时停止。原来的 [SEO 观测台](http://localhost:3000/seo-console) 继续只读。
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run dev` | 启动网站与配置后台，开发模式下保存后刷新落地页验收 |
+| `PORT=3100 ADMIN_PORT=3101 npm run dev` | 更换两个端口，端口冲突时会明确报错 |
+| `npm run dev:site` | 只启动 Next.js 网站 |
+| `npm run admin` | 单独运行配置后台 |
+| `npm run test:admin` | 检查配置校验及数据读取，不会改动你的配置 |
+| `npm run start:site` | 只运行已构建的网站 |
+
+### 第一次操作
+
+1. 进入「关键词页面」，搜索 Wireless Charger。点击「编辑」，修改标题并保存。右侧的外链图标会打开对应的公开 URL。刷新页面后检查浏览器标签标题。
+2. 将发布状态改为「禁止索引」。检查网页的 robots 标签，并在站点地图中确认移除。状态选「正常上线」后还要满足商品数门槛。
+3. 在「变更记录」恢复到操作前。每条记录保存所有分区在该次变更前的快照，恢复也会记一条记录。
+4. 「渲染策略」配置预生成数量、搜索量、最低商品数。「文案模板」提供词库预览。「内链配置」可改推荐数量、锚文本、指定链接与屏蔽列表。「SEO 实验」支持新建、分组、暂停及导出 assignments.json。
+5. 这份后台管理现有 /w/ 词库。新增词和商品仍在 src/data/keywords.ts 和 products.ts 维护。站点原有的店铺、博客和百科页面继续使用原配置。
+
+### 数据如何生效
+
+- `scripts/run.mjs` 启动两个服务。开发双端口模式用 Webpack，避免切换 SSR 入口后部分开发页面保留旧配置。后台界面代码在 `admin/`，修改后台界面代码后重新启动。编辑配置本身无需手动重启开发服务。
+- `admin/server.mjs` 只监听本机 127.0.0.1，写入校验请求来源和配置版本。后台没有账号权限系统，勿将端口代理到公网。配置接口仅在后台端口提供。
+- `admin/model.ts` 校验配置，并复用网站盘点函数和 SEO 引擎。后台显示的可索引状态由本地规则计算，不能代表 Google 已收录。
+- `src/data/seo-config-db.ts` 保存默认值。`src/data/seo-settings.json` 保存后台修改过的配置分区，同一分区优先使用 JSON。保留该文件即可保留配置。历史快照在本地 `.data/admin/history.json`，保留 30 条，不提交到 Git。
+- `npm start` 也会启动后台。生产站点使用构建时的配置，保存本地配置后需要重新构建并启动才能发布。构建前先核对 JSON 变更。后台没有接入远程数据库或 CDN。
+
 生产构建与运行（`ALLOW_INDEXING=true` 开启可爬取 `robots.txt`）：
 
 ```bash
@@ -29,11 +56,11 @@ SITE_URL=https://alilab.example.com ALLOW_INDEXING=true npm start
 | **内链拓扑配置** | `seoLinkingConfig` | 控制首页/类目/词页/商品页内链配额、共现+同大类兜底策略、锚文本风格（`exact`/`with_count`/`with_price`）、人工强插与黑名单屏蔽 |
 | **页面实验与分析** | `seoExperiments` | 按指定 URL 范围、固定分组或确定性哈希分配 `control` / `treatment`，在 HTML、响应头和导出清单中使用同一分组。 |
 
-三种方式可以用 `wireless-charger`、`gan-charger`、`desk-lamp` 验收。SSR 请求由 Next.js rewrite 内部改写，浏览器 URL 与 canonical 都保留 `/w/wholesale-desk-lamp.html`。已生成词页的 ISR 间隔由路由文件里的 `revalidate = 3600` 声明。观察真实缓存行为时请查看 `Cache-Control` 和 `X-Nextjs-Cache`。
+三种方式可以用 `wireless-charger`、`gan-charger`、`desk-lamp` 验收。SSR 请求由 src/proxy.ts 内部改写，浏览器 URL 与 canonical 都保留 `/w/wholesale-desk-lamp.html`。已生成词页的 ISR 间隔由路由文件里的 `revalidate = 3600` 声明。观察真实缓存行为时请查看 `Cache-Control` 和 `X-Nextjs-Cache`。
 
 公开地址、内链、sitemap 和实验快照共用 `keywordPath(slug)`。例如 slug `wireless-charger` 对应 `/w/wholesale-wireless-charger.html`。旧入口 `/s/wireless-charger` 会永久跳转到这个地址。
 
-模拟库目前是随代码部署的 TS 文件。编辑后开发环境自动刷新，生产环境重新构建并部署。`/api/seo/revalidate` 可以让已部署版本重新生成指定的缓存页面，需要显式设置 `SEO_REVALIDATE_TOKEN`。
+模拟库目前是随代码部署的 TS 与 JSON 文件。编辑后开发环境自动刷新，生产环境重新构建并部署。`/api/seo/revalidate` 可以让已部署版本重新生成指定的缓存页面，需要显式设置 `SEO_REVALIDATE_TOKEN`。
 
 ---
 
@@ -126,3 +153,18 @@ curl -X POST http://localhost:3000/api/seo/revalidate \
 | `/blog/usb-c-charger-wattage-sharing` | `/wiki/usb-c-charger-power-budget` | `/w/wholesale-gan-charger.html` |
 
 导购和 Wiki 页面从同一份内容记录生成可见正文、SEO 元信息和站点地图。新增记录会进入对应频道列表和 `/blog/sitemap.xml` 或 `/wiki/sitemap.xml`。
+
+## 6. 在商品列表上下配置正文
+
+进入配置后台的「关键词页面」，找到 Travel Adapter 并点「编辑」。在「商品列表文案」中可以直接编辑 Top Desc 和 Bottom Desc，各自最多 2,000 个字符，支持纯文本换行。输入框会带出自动生成的内容。只改顶部时，底部仍随模板变化。清空某一段或点它的「恢复自动生成」，再保存，即可取消该段的单页覆盖。
+
+| 需求 | 实现位置 |
+| --- | --- |
+| 每个词有独立的默认文案 | `src/data/types.ts` 声明可选字段，`src/data/keywords.ts` 存储 `topDesc` 和 `bottomDesc`。旧词缺字段时顶部沿用 `intro`，底部不显示 |
+| 批量修改生成规则 | 「文案模板」的顶部沿用 `leadIntroTemplate`，底部使用 `bottomDescTemplate`。默认分别为 `{topDesc}` 和 `{bottomDesc}`，可用 `{label}`、`{count}` 等变量组合。右侧预览仅展示默认模板 |
+| 只改一个 URL | `admin/pages.tsx` 收集 `customTopDesc` 和 `customBottomDesc`，`admin/model.ts` 校验，`admin/server.mjs` 写入 `src/data/seo-settings.json` 的 pages 分区。单页文案按原文显示 |
+| 做一次文案实验 | 「SEO 实验」为 A、B 两组分别设置模板。每一段都按单页自定义、命中的实验模板、全局模板的顺序取第一个可用值 |
+| 验收 HTML | `src/seo/engine.ts` 计算文案，`src/seo/keyword-page.tsx` 输出正文。查看 /w/ 的页面源代码，定位 `data-seo="top-desc"`、商品列表和 `data-seo="bottom-desc"`，确认顺序。Meta Description 使用独立字段 |
+| 批量核对 | CSV 含 Top Desc、Bottom Desc 两列。/api/seo/inventory 的关键词记录增加 renderedTopDesc、renderedBottomDesc，跳转和下线页这两项为 null |
+
+例如要测试在底部加一句产品数量，可以仅给实验组设置 `Compare {count} options. {bottomDesc}`，保留对照组默认值。先确认实验页面没有锁定实验或单独覆盖底部文案。

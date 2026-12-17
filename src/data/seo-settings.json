@@ -1,0 +1,43 @@
+{
+  "rules": [
+    {
+      "path": "/w/wholesale-qi-charger.html",
+      "status": "redirect",
+      "redirectTo": "/w/wholesale-wireless-charger.html",
+      "reason": "搜索意图重叠，308 永久合并到 Wireless Charger",
+      "operator": "seo-ops-bob",
+      "updatedAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "path": "/w/wholesale-bluetooth-speaker.html",
+      "status": "offline_404",
+      "reason": "类目临时下架整顿，下线并返回 404",
+      "operator": "seo-ops-alice",
+      "updatedAt": "2026-11-25T08:00:00.000Z"
+    },
+    {
+      "path": "/w/wholesale-micro-usb-cable.html",
+      "status": "offline_410",
+      "reason": "淘汰接口永久下线，返回 410 Gone",
+      "operator": "seo-ops-bob",
+      "updatedAt": "2026-11-10T08:00:00.000Z"
+    }
+  ],
+  "pages": {
+    "/w/wholesale-magsafe.html": {
+      "customH1": "MagSafe Compatible Chargers, Mounts & Wallets",
+      "editorialNote": "Editor Pick: Focus on N52 ring strength and Qi2 15W certification when comparing magnetic accessories.",
+      "lockFromExperiments": true
+    },
+    "/w/wholesale-wireless-charger.html": {
+      "editorialNote": "Pro Tip: Active Peltier cooling chargers maintain 15W peak output longer than flat pads.",
+      "lockFromExperiments": false
+    },
+    "/w/wholesale-travel-adapter.html": {
+      "customTitle": "travel-adapter  的新标题tilte",
+      "customDescription": "travel-adapter  的新描述 desc",
+      "customH1": "travel-adapter  的新主标题H1",
+      "editorialNote": "travel-adapter  的新编辑推荐文案"
+    }
+  }
+}

@@ -9,7 +9,7 @@ import {
 } from "@/seo/engine";
 
 /**
- * 【SEO owner ★★★★★】src/proxy.ts —— SEO 流量与生命周期守门员
+ * 【SEO owner ★★★★★】src/proxy.ts —— SEO 流量与生命周期守门员,请求拦截及上下线控制
  * 在页面渲染前统一处理：
  *  1) URL 规范化 308，关键词页保留 /w/wholesale-*.html
  *  2) 数据驱动上下线动作：
@@ -56,7 +56,10 @@ export function proxy(req: NextRequest) {
 
   const keywordSlug = getKeywordSlug(normalized);
   const keywordMode = keywordSlug ? getKeywordRenderMode(keywordSlug) : undefined;
-  const res = NextResponse.next();
+  // 用当前词的策略分流。直接请求内部 URL 仍由上面的 404 规则拦截。
+  const dest = req.nextUrl.clone();
+  dest.pathname = normalized.replace(/^\/w\//, "/seo-render/keyword/");
+  const res = keywordMode === "SSR" ? NextResponse.rewrite(dest) : NextResponse.next();
   res.headers.set("X-SEO-Lifecycle", lifecycle?.status ?? "online");
 
   const policy = inferRoutePolicy(normalized);

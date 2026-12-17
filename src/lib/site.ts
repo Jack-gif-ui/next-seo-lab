@@ -1,3 +1,5 @@
+import { settings } from "../data/seo-config-db";
+
 /**
  * 【SEO owner ★★】站点全局常量与策略门槛
  */
@@ -10,6 +12,7 @@ export const SITE_URL = (
 /**
  * 独立 SEO 服务与交易主站的边界：
  * SEO 服务只管承接爬虫与自然流量；商品加购、实时算价、下单跳转到独立的交易主站域名。
+ * 全站配置及索引门槛
  */
 export const MAIN_SITE_URL = (
   process.env.MAIN_SITE_URL ?? "https://shop.alilab.example.com"
@@ -17,7 +20,7 @@ export const MAIN_SITE_URL = (
 
 export const SITE_NAME = "AliLab SEO Service";
 
-export const MIN_PRODUCTS_TO_INDEX = 3;
+export const MIN_PRODUCTS_TO_INDEX = settings.render.minProducts;
 export const MIN_STORE_PRODUCTS_TO_INDEX = 2;
 
 const shardSize = Number(process.env.SITEMAP_SHARD_SIZE ?? 5);

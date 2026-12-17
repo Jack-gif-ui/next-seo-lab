@@ -5,7 +5,7 @@ import { cache } from "react";
 import { getKeywordPage } from "@/data/catalog";
 import { seoLinkingConfig } from "@/data/seo-config-db";
 import { buildMetadata, faqLd, itemListLd } from "@/lib/seo";
-import { productPath, SITE_NAME } from "@/lib/site";
+import { productPath } from "@/lib/site";
 import { getKeywordSlug, keywordPath } from "@/lib/keyword-url";
 import {
   formatKeywordAnchor,
@@ -16,6 +16,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductGrid } from "@/components/ProductGrid";
 
+
+// 搜索结果页面组装
 type Props = { params: Promise<{ keyword: string }> };
 
 const getPageContent = cache(async (segment: string) => {
@@ -100,15 +102,17 @@ export default async function KeywordPage({ params }: Props) {
     <>
       <Breadcrumbs items={crumbs} />
       <h1>{copy.h1}</h1>
-      <p className="muted">
-        {copy.leadIntro} · {SITE_NAME}
-      </p>
+      {copy.topDesc && <p className="keyword-desc" data-seo="top-desc">{copy.topDesc}</p>}
 
       {copy.editorialNote && (
         <div className="definition-box">{copy.editorialNote}</div>
       )}
 
       <ProductGrid items={items} />
+
+      {copy.bottomDesc && (
+        <p className="keyword-desc keyword-desc-bottom" data-seo="bottom-desc">{copy.bottomDesc}</p>
+      )}
 
       {pinnedLinks.length > 0 && (
         <section className="panel">

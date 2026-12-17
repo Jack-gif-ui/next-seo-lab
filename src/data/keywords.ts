@@ -1,7 +1,7 @@
 import type { Keyword } from "./types";
 
 /**
- * 【SEO owner ★★★】精选关键词需求表（10 个程序化落地页词）
+ * 【SEO owner ★★★】精选关键词需求表（含重定向与下线示例）
  *  - 前 7 个词匹配商品数 >= 3（MIN_PRODUCTS_TO_INDEX），属于可索引达标页（进 sitemap + 获站内导流）
  *  - 后 3 个词（phone-stand: 1品、camping-tent: 1品、water-bottle: 2品）故意不达标：
  *    页面正常可访问，但输出 noindex, follow、被排除出 sitemap，且站内导航不给导流链接。
@@ -14,6 +14,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/wireless-magsafe",
     intro: "Compare 15W Qi2 pads, magnetic pucks, 3-in-1 travel docks and wireless-charging desk lamps.",
+    topDesc: "Choose a slim charging pad for your nightstand, a magnetic puck for your bag, or a folding dock for several devices.",
+    bottomDesc: "Check where the charging coil sits on your phone, especially if you use a thick case. For a shared bedside dock, look at which watch and earbud models it supports and whether the box includes a wall adapter.",
     updatedAt: "2026-12-05T07:30:00.000Z",
   },
   {
@@ -23,6 +25,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/chargers-cables",
     intro: "Shop braided 100W and 240W USB-C PD cables built for laptops, tablets and fast phone charging.",
+    topDesc: "Compare a short braided USB-C cable for a power bank with a longer lead that reaches from a wall charger to your desk.",
+    bottomDesc: "Start with the plugs at both ends. Then check the cable’s power rating against your laptop charger. If you also connect a monitor or move large video files, look for a listed video mode or data transfer speed alongside the wattage.",
     updatedAt: "2026-12-04T11:00:00.000Z",
   },
   {
@@ -32,6 +36,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/chargers-cables",
     intro: "Factory-direct USB-C PD and GaN wall chargers from compact 20W cubes to 100W multi-port hubs.",
+    topDesc: "Find a compact USB-C charger for your phone or a multiport model that can power a laptop and accessories together.",
+    bottomDesc: "Look up the charging protocol your device supports, then check the output of the port you plan to use. On a shared charger, the power available to your laptop may change when you plug in a second device.",
     updatedAt: "2026-12-04T11:00:00.000Z",
   },
   {
@@ -41,6 +47,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "home-office/desk-setup",
     intro: "Raise your screen to eye level with CNC aluminum risers, adjustable stands and foldable lap trays.",
+    topDesc: "Compare fixed risers, adjustable stands and folding trays for the desk, sofa or a shared workspace.",
+    bottomDesc: "Measure the depth of your laptop and the space available for the stand. If you type on the built-in keyboard, check the front lip and the lowest angle. With a separate keyboard, you have more freedom to raise the screen.",
     updatedAt: "2026-12-01T14:00:00.000Z",
   },
   {
@@ -50,6 +58,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/wireless-magsafe",
     intro: "Snap-on N52 magnetic chargers, car vent mounts, card wallets and active-cooling pucks.",
+    topDesc: "Browse magnetic accessories for your phone, from a wallet that folds into a stand to a vent mount or charging dock.",
+    bottomDesc: "Check that your case has a compatible magnetic ring and that the accessory clears the camera bump. If you switch between a wallet and a charger, compare how easily each one detaches.",
     updatedAt: "2026-12-04T09:30:00.000Z",
   },
   {
@@ -59,6 +69,8 @@ export const keywords: Keyword[] = [
     intent: "commercial",
     category: "consumer-electronics/chargers-cables",
     intro: "High-efficiency Gallium Nitride power bricks delivering 45W to 100W in pocket-sized adapters.",
+    topDesc: "Compare slim 45W travel chargers, 65W three-port adapters and 100W desktop chargers for a shared setup.",
+    bottomDesc: "Count how many USB-C and USB-A cables you use at once. A charger’s total wattage can be split across ports, so check the output table for the exact combination you need, especially when charging a laptop.",
     updatedAt: "2026-12-04T11:00:00.000Z",
   },
   {
@@ -68,6 +80,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "home-office/lighting-accessories",
     intro: "Eye-care monitor light bars, wireless-charging base lamps and swing-arm architect clamp lamps.",
+    topDesc: "Free up desk space with a monitor light bar or a clamp lamp, or choose a freestanding lamp with a wireless charging base.",
+    bottomDesc: "For a clamp lamp, measure the thickness of your desk and check for a frame underneath the edge. For a monitor light bar, check the depth of the top bezel and leave space for your webcam.",
     updatedAt: "2026-12-02T17:00:00.000Z",
   },
   // ↓ 供给达标（3 个商品），但被 SEO 运营配置表人工设为 noindex（用于演示运营灰测/人工压索引）
@@ -78,6 +92,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/chargers-cables",
     intro: "Compact foldable travel chargers and multi-port GaN adapters for international trips.",
+    topDesc: "Packing a phone, laptop and earbuds? Compare compact USB-C chargers by plug type, port count and packed size.",
+    bottomDesc: "Check the socket type at your destination and the plug supplied with the model you select. A travel charger may still need a separate plug adapter. For a shared charger, check how much power each port provides when both devices are connected.",
     updatedAt: "2026-12-04T12:00:00.000Z",
   },
   // ↓ 已下线/合并演示词（具体 HTTP 308/404/410 行为由 seo-config-db.ts 的上下线配置表控制）
@@ -88,6 +104,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/wireless-magsafe",
     intro: "Merged into Wireless Charger canonical landing page.",
+    topDesc: "Compare Qi charging pads and magnetic stands for your phone or earbuds.",
+    bottomDesc: "Check the charging standard supported by your device and case. If you charge overnight, look for a model with a dim or switchable status light.",
     updatedAt: "2026-12-01T08:00:00.000Z",
   },
   {
@@ -97,6 +115,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/wireless-magsafe",
     intro: "Temporarily offline category keyword (demo 404).",
+    topDesc: "Compare portable Bluetooth speakers for a bedroom, a picnic table or a weekend away.",
+    bottomDesc: "Consider where you will place the speaker and how often you can recharge it. For a stereo pair, check whether the two models can link together before ordering a second unit.",
     updatedAt: "2026-11-25T08:00:00.000Z",
   },
   {
@@ -106,6 +126,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/chargers-cables",
     intro: "Legacy obsolete keyword permanently retired (demo 410 Gone).",
+    topDesc: "Find a replacement Micro USB cable for an older phone, portable speaker or accessory.",
+    bottomDesc: "Check the shape of the socket on the device and the connector on your power source. If you also need to sync files, look for a cable that explicitly supports data transfer.",
     updatedAt: "2026-11-10T08:00:00.000Z",
   },
   // ↓ 故意设置的“薄页”样本（商品数 < 3），用于验证自动 noindex + sitemap 剔除 + 内链隔离
@@ -116,6 +138,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "consumer-electronics/phone-mounts-stands",
     intro: "Foldable aluminum desktop phone holders (currently thin inventory: 1 SKU).",
+    topDesc: "Prop up your phone for video calls, recipes or a second screen with a folding desktop stand.",
+    bottomDesc: "Measure your phone with its case on and compare it with the depth of the holder. For calls while charging, check that the support leaves enough space for the cable to bend below the phone.",
     updatedAt: "2026-11-26T10:00:00.000Z",
   },
   {
@@ -125,6 +149,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "sports-outdoor/camping-hiking",
     intro: "Ultralight backpacking shelters (currently thin inventory: 1 SKU).",
+    topDesc: "Explore a lightweight two-person backpacking tent for trips where packed size and sleeping space both matter.",
+    bottomDesc: "Compare the floor width with the combined width of your sleeping pads. If you carry large packs, check the vestibule dimensions and whether the listed packed weight includes the poles, stakes and rainfly.",
     updatedAt: "2026-11-20T08:00:00.000Z",
   },
   {
@@ -134,6 +160,8 @@ export const keywords: Keyword[] = [
     intent: "transactional",
     category: "sports-outdoor/camping-hiking",
     intro: "Packable silicone and titanium trail bottles (currently thin inventory: 2 SKUs < 3).",
+    topDesc: "Compare a collapsible 600 ml silicone bottle with a rigid 750 ml titanium bottle for day hikes.",
+    bottomDesc: "A collapsible bottle saves room on the walk back. A rigid bottle is easier to slide into a snug pack pocket. Measure the pocket opening and check the bottle diameter, including any sleeve you plan to use.",
     updatedAt: "2026-11-16T11:00:00.000Z",
   },
 ];

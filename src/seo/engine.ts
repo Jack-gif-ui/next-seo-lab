@@ -22,6 +22,8 @@ import { getKeywordSlug, getLegacyKeywordSlug, keywordPath } from "@/lib/keyword
  * 【SEO owner ★★★★★】SEO 治理与实验核心引擎
  * 把“上下线配置、文案模板、内链策略、AB 实验分桶”从页面组件中彻底抽离出来，
  * 让 Proxy、Sitemap、页面组件、以及实验导出 API 共享同一套决策结果。
+ * SEO 策略执行引擎
+
  */
 
 export function normalizeSeoPath(pathname: string): string {
@@ -306,6 +308,37 @@ export function renderTemplate(
   });
 }
 
+export function keywordVariables(keyword: Keyword, products: Omit<Product, "tags">[]) {
+  const inStockItems = products.filter((p) => p.inStock);
+  const pricePool = inStockItems.length > 0 ? inStockItems : products;
+  const minPrice =
+    pricePool.length > 0
+      ? Math.min(...pricePool.map((p) => p.price)).toFixed(2)
+      : "0.00";
+  const brands = [...new Set(products.map((p) => p.brand))];
+
+  return {
+    label: keyword.label,
+    labelLower: keyword.label.toLowerCase(),
+    count: products.length,
+    inStockCount: inStockItems.length,
+    minPrice,
+    intro: keyword.intro,
+    topDesc: keyword.topDesc ?? keyword.intro,
+    bottomDesc: keyword.bottomDesc ?? "",
+    brandList: brands.length > 0 ? brands.join(", ") : "verified suppliers",
+  };
+}
+
+/** 单页清空自定义正文后，后台和落地页都用这套规则计算回退内容。 */
+export function keywordBodyDefaults(vars: ReturnType<typeof keywordVariables>, variant: SeoExperimentVariant) {
+  const tpl = seoCopyConfig.templates.keyword;
+  return {
+    topDesc: renderTemplate(variant.leadIntroTemplate ?? tpl.leadIntroTemplate, vars).trim(),
+    bottomDesc: renderTemplate(variant.bottomDescTemplate ?? tpl.bottomDescTemplate, vars).trim(),
+  };
+}
+
 export function resolveKeywordCopy(opts: {
   keyword: Keyword;
   products: Omit<Product, "tags">[];
@@ -315,24 +348,7 @@ export function resolveKeywordCopy(opts: {
   const path = keywordPath(keyword.slug);
   const override = seoCopyConfig.pageOverrides[path];
   const tpl = seoCopyConfig.templates.keyword;
-
-  const inStockItems = products.filter((p) => p.inStock);
-  const pricePool = inStockItems.length > 0 ? inStockItems : products;
-  const minPrice =
-    pricePool.length > 0
-      ? Math.min(...pricePool.map((p) => p.price)).toFixed(2)
-      : "0.00";
-  const brands = [...new Set(products.map((p) => p.brand))];
-
-  const vars = {
-    label: keyword.label,
-    labelLower: keyword.label.toLowerCase(),
-    count: products.length,
-    inStockCount: inStockItems.length,
-    minPrice,
-    intro: keyword.intro,
-    brandList: brands.length > 0 ? brands.join(", ") : "verified suppliers",
-  };
+  const vars = keywordVariables(keyword, products);
 
   const title =
     override?.customTitle ??
@@ -355,10 +371,7 @@ export function resolveKeywordCopy(opts: {
       vars,
     );
 
-  const leadIntro = renderTemplate(
-    mergedVariant.leadIntroTemplate ?? tpl.leadIntroTemplate,
-    vars,
-  );
+  const body = keywordBodyDefaults(vars, mergedVariant);
 
   const faqs = mergedVariant.injectKeywordFaq
     ? tpl.faqTemplates.map((faq) => ({
@@ -371,11 +384,12 @@ export function resolveKeywordCopy(opts: {
     title,
     description,
     h1,
-    leadIntro,
+    topDesc: override?.customTopDesc ?? body.topDesc,
+    bottomDesc: override?.customBottomDesc ?? body.bottomDesc,
     editorialNote: override?.editorialNote,
     faqs,
-    minPrice,
-    inStockCount: inStockItems.length,
+    minPrice: vars.minPrice,
+    inStockCount: vars.inStockCount,
   };
 }
 

@@ -1,7 +1,4 @@
 import type { NextConfig } from "next";
-import { keywordRenderOverrides } from "./src/data/seo-config-db";
-import { keywordPath, keywordSegment } from "./src/lib/keyword-url";
-
 /**
  * 【SEO owner ★★★】站点级 URL 规则总开关
  * - trailingSlash: false 统一无尾斜杠
@@ -28,19 +25,6 @@ const nextConfig: NextConfig = {
       },
       { source: "/item/:id", destination: "/p/:id", permanent: true },
     ];
-  },
-
-  async rewrites() {
-    return {
-      beforeFiles: Object.entries(keywordRenderOverrides)
-        .filter(([, mode]) => mode === "SSR")
-        .map(([slug]) => ({
-          source: keywordPath(slug),
-          destination: `/seo-render/keyword/${keywordSegment(slug)}`,
-        })),
-      afterFiles: [],
-      fallback: [],
-    };
   },
 
   async headers() {

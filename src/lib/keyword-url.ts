@@ -17,3 +17,6 @@ export function getKeywordSlug(pathname: string): string | undefined {
 export function getLegacyKeywordSlug(pathname: string): string | undefined {
   return legacyPath.exec(pathname)?.[1] ?? legacyWholesalePath.exec(pathname)?.[1];
 }
+
+
+// 关键词 URL 生成与解析

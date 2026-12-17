@@ -62,6 +62,9 @@ export type Keyword = {
   /** 主归属类目（用于面包屑与主类目页汇总），实际商品召回允许跨类目通过 tags 聚合 */
   category: string;
   intro: string;
+  /** 商品列表上下的正文。旧词没有这两个字段时，顶部沿用 intro，底部留空。 */
+  topDesc?: string;
+  bottomDesc?: string;
   updatedAt: string;
 };
 

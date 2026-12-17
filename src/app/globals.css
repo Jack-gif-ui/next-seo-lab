@@ -126,6 +126,20 @@ h2 {
   color: var(--muted);
 }
 
+.keyword-desc {
+  color: #455266;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 10px 0 20px;
+}
+
+.keyword-desc-bottom {
+  margin: 24px 0;
+  border-left: 3px solid var(--brand);
+  padding-left: 16px;
+}
+
 .lead {
   font-size: 18px;
   color: #374151;

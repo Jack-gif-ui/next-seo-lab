@@ -11,7 +11,7 @@ import { productPath } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 /**
- * 【SEO owner ★★★】HTML Sitemap (/site-map) —— 大型电商页脚常见的全站内链目录
+ * 【SEO owner ★★★】HTML Sitemap (/site-map) —— 大型电商页脚常见的全站内链目录,HTML 网站地图
  * 与 XML Sitemap Index 分工：
  *  - XML Sitemap (/sitemap.xml) 给搜索引擎提交增量与分片监控；
  *  - HTML Sitemap (/site-map) 把深层 L2 类目、关键词页、店铺、百科与导购平铺在距离首页 1–2 跳内，降低抓取深度。

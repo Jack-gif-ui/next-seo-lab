@@ -35,6 +35,9 @@ export type StoreSummary = Store & {
   seoState: EffectiveSeoState;
 };
 
+
+
+//★ 数据查询及商品召回逻辑
 const queryLatencyMs = Number(process.env.CATALOG_LATENCY_MS ?? 200);
 if (
   !Number.isInteger(queryLatencyMs) ||
@@ -201,6 +204,7 @@ export async function readCategoryPage(slug: string) {
   };
 }
 
+//搜索结果页面组装数据服务
 export async function readKeywordPage(slug: string) {
   await delay(queryLatencyMs);
   const keyword = findKeyword(slug);
@@ -213,6 +217,7 @@ export async function readKeywordPage(slug: string) {
 
   const matchingProducts = productsForKeyword(slug);
   const category = getRequiredCategory(keyword.category);
+  // 继续查询内链、关联文章、百科等
   const parentCategory = category.parentSlug
     ? getRequiredCategory(category.parentSlug)
     : null;
@@ -467,6 +472,8 @@ export async function readSeoInventoryReport() {
       renderMode: summary.seoState.httpStatus === 200 ? getKeywordRenderMode(kw.slug) : null,
       renderedTitle: summary.seoState.httpStatus === 200 ? `${copy.title} | ${SITE_NAME}` : null,
       renderedH1: summary.seoState.httpStatus === 200 ? copy.h1 : null,
+      renderedTopDesc: summary.seoState.httpStatus === 200 ? copy.topDesc : null,
+      renderedBottomDesc: summary.seoState.httpStatus === 200 ? copy.bottomDesc : null,
       hasFaqSchema: copy.faqs.length > 0,
       experiments: Object.fromEntries(
         exp.assignments.map((a) => [a.id, a.bucket]),
